@@ -1,0 +1,13 @@
+[Unit]
+Description=CX100 Headless BlueZ Pairing Agent
+After=bluetooth.service
+Requires=bluetooth.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/cx100/cx100d/bt_agent.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

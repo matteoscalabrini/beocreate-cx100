@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beovox CX100</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <meta name="theme-color" content="#121212">
+  <!-- CX100: built from barebone-ng 2509f99 by appliance/scripts/build_webui.py -->
+  <style>
+#barebone-core-panel,
+#barebone-message-panel,
+.sync-indicator,
+#connection-status,
+.diyr-logo,
+#charger-config-page,
+#devices-page,
+#wifi-page,
+#matter-page,
+#mqtt-page,
+#ota-page,
+#dev-page,
+#spk-config-page,
+#spk-inputs-content .button-row { display: none !important; }
+.cx100-bt-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 44px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="terminal-header">
+        <span class="terminal-prompt">&gt; </span>
+        <div class="editable-title">
+          <h1 class="ibm-plex-mono-bold" id="device-title" title="Tap to rename device">BEOVOX CX100</h1>
+        </div>
+      </div>
+      <div class="right-header">
+        <div class="status-indicator" id="connection-status">
+          <span class="status-dot"></span>
+          <span class="status-text" id="header-battery-output" style="display:none;">--%</span>
+        </div>
+        <label for="menu-checkbox" class="menu-icon" id="menu-toggle">
+          <input type="checkbox" id="menu-checkbox">
+          <span></span>
+          <span></span>
+          <span></span>
+        </label>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <div class="terminal-section">
+        <div class="terminal-header-line">
+          <span class="terminal-prompt">&gt; </span>
+          <span class="terminal-command ibm-plex-mono-medium window-title" id="status-panel-title">system.cbl.core</span>
+          <span class="window-control" data-target="status-content">[_]</span>
+        </div>
+
+        <div class="window-content" id="status-content">
+          <div class="terminal-output" id="barebone-core-panel">
+            <div class="terminal-line"><span class="terminal-output-text ibm-plex-mono-regular">{</span></div>
+            <div class="terminal-line indent">
+              <span class="terminal-output-text ibm-plex-mono-regular">runtime: <span id="status-output">OFFLINE</span>,</span>
+            </div>
+            <div class="terminal-line indent">
+              <span class="terminal-output-text ibm-plex-mono-regular">wifi: <span id="wifi-status-output">-</span>,</span>
+            </div>
+            <div class="terminal-line indent" id="mqtt-status-line">
+              <span class="terminal-output-text ibm-plex-mono-regular">mqtt: <span id="mqtt-status-output">-</span>,</span>
+            </div>
+            <div class="terminal-line indent">
+              <span class="terminal-output-text ibm-plex-mono-regular">sync: <span id="sync-status-output">-</span>,</span>
+            </div>
+            <div class="terminal-line indent">
+              <span class="terminal-output-text ibm-plex-mono-regular">charger: <span id="charger-summary-output">-</span>,</span>
+            </div>
+            <div class="terminal-line indent">
+              <span class="terminal-output-text ibm-plex-mono-regular">fuel_gauge: <span id="fuel-gauge-output">-</span>,</span>
+            </div>
+            <div class="terminal-line indent">
+              <span class="terminal-output-text ibm-plex-mono-regular">message: <span id="status-message-output">-</span></span>
+            </div>
+            <div class="terminal-line"><span class="terminal-output-text ibm-plex-mono-regular">}</span></div>
+          </div>
+
+          <div id="spk-ui-panel" style="display:none;">
+            <div class="spk-stage" id="spk-stage">
+              <canvas class="spk-ring" id="spk-ring"></canvas>
+              <img class="spk-cover" id="spk-cover" alt="" draggable="false">
+              <canvas class="spk-overlay" id="spk-overlay"></canvas>
+              <div class="spk-flash" id="spk-flash">||</div>
+            </div>
+
+            <div class="terminal-output">
+              <div class="terminal-line"><span class="terminal-output-text ibm-plex-mono-regular">{</span></div>
+              <div class="terminal-line indent">
+                <span class="terminal-output-text ibm-plex-mono-regular">title: <span id="spk-json-title">""</span>,</span>
+              </div>
+              <div class="terminal-line indent">
+                <span class="terminal-output-text ibm-plex-mono-regular">volume: <span id="spk-json-vol">0%</span></span>
+              </div>
+              <div class="terminal-line"><span class="terminal-output-text ibm-plex-mono-regular">}</span></div>
+            </div>
+          </div>
+
+          <div class="sync-indicator">
+            <div class="checkbox-btn">
+              <input type="checkbox" id="status-sync-toggle" checked>
+              <label for="status-sync-toggle" class="ibm-plex-mono-regular">SYNC</label>
+              <span class="checkmark"></span>
+            </div>
+          </div>
+
+          <div id="barebone-message-panel">
+            <div class="setting-group" style="margin-top:1rem;">
+              <label class="setting-label">Placeholder Message</label>
+              <input type="text" id="message-input" class="setting-input" placeholder="type a message to test sync/mqtt">
+            </div>
+            <div class="button-row" style="justify-content:flex-start; gap:0.5rem; flex-wrap:wrap;">
+              <button id="send-message" class="setting-button">Send Message</button>
+              <button id="test-message" class="setting-button">Send Test</button>
+              <div id="message-status" class="status-indicator-small">IDLE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+    </main>
+
+    <div class="submenu-pages" id="submenu-pages">
+      <div class="submenu-content">
+        <div class="submenu-page" id="spk-inputs-page" style="display:none;">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.spk.inputs</span>
+            <span class="window-control" data-target="spk-inputs-content">[_]</span>
+          </div>
+          <div class="window-content" id="spk-inputs-content">
+            <div id="spk-output-state" class="terminal-output">{ mode: -, output: - }</div>
+            <div class="button-row spk-source-row">
+              <button id="spk-source-auto" class="setting-button spk-input-button" data-input="auto">Auto</button>
+              <button class="setting-button spk-input-button" data-input="network">Network</button>
+              <button class="setting-button spk-input-button" data-input="bluetooth">Bluetooth</button>
+              <button class="setting-button spk-input-button" data-input="aux">AUX</button>
+            </div>
+            <div class="spk-source-caption"><span>network</span><span id="spk-caption-network">-</span></div>
+            <div class="spk-source-caption"><span>bluetooth</span><span id="spk-caption-bluetooth">-</span></div>
+            <div class="spk-source-caption"><span>aux</span><span id="spk-caption-aux">-</span></div>
+          </div>
+        </div>
+
+        <div class="submenu-page" id="spk-bluetooth-page" style="display:none;">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.spk.bluetooth</span>
+            <span class="window-control" data-target="spk-bluetooth-content">[_]</span>
+          </div>
+          <div class="window-content" id="spk-bluetooth-content">
+            <div id="spk-bt-status" class="terminal-output">{ state: -, connected: false }</div>
+            <div class="button-row spk-source-row">
+              <button id="spk-bt-pair" class="setting-button">Enter Pairing</button>
+              <button id="spk-bt-disconnect" class="setting-button">Disconnect</button>
+            </div>
+            <div id="spk-bt-action-status" class="status-indicator-small">bt: -</div>
+          </div>
+        </div>
+
+        <div class="submenu-page" id="spk-config-page" style="display:none;">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.spk.config</span>
+            <span class="window-control" data-target="spk-config-content">[_]</span>
+          </div>
+          <div class="window-content" id="spk-config-content">
+            <div id="spk-eq-section">
+            <div class="terminal-line">
+              <span class="terminal-prompt smaller">&gt; </span>
+              <span class="terminal-command ibm-plex-mono-regular smaller">spk.eq</span>
+            </div>
+            <div class="spk-eqrow">
+              <div class="direction-labels">
+                <span class="direction-label ibm-plex-mono-regular">-6dB</span>
+                <span class="direction-label center ibm-plex-mono-regular">WARMTH 160Hz · <span id="eqv-warmth">+3.0</span>dB</span>
+                <span class="direction-label ibm-plex-mono-regular">+6dB</span>
+              </div>
+              <div class="bidirectional-slider-container">
+                <input type="range" min="-6" max="6" step="0.5" value="3" class="bidirectional-slider" id="eq-warmth">
+              </div>
+            </div>
+            <div class="spk-eqrow">
+              <div class="direction-labels">
+                <span class="direction-label ibm-plex-mono-regular">-6dB</span>
+                <span class="direction-label center ibm-plex-mono-regular">NASAL 1kHz · <span id="eqv-nasal">-3.0</span>dB</span>
+                <span class="direction-label ibm-plex-mono-regular">+6dB</span>
+              </div>
+              <div class="bidirectional-slider-container">
+                <input type="range" min="-6" max="6" step="0.5" value="-3" class="bidirectional-slider" id="eq-nasal">
+              </div>
+            </div>
+            <div class="spk-eqrow">
+              <div class="direction-labels">
+                <span class="direction-label ibm-plex-mono-regular">-6dB</span>
+                <span class="direction-label center ibm-plex-mono-regular">METAL 3.5kHz · <span id="eqv-metal">-1.5</span>dB</span>
+                <span class="direction-label ibm-plex-mono-regular">+6dB</span>
+              </div>
+              <div class="bidirectional-slider-container">
+                <input type="range" min="-6" max="6" step="0.5" value="-1.5" class="bidirectional-slider" id="eq-metal">
+              </div>
+            </div>
+            <div class="spk-eqrow">
+              <div class="direction-labels">
+                <span class="direction-label ibm-plex-mono-regular">-6dB</span>
+                <span class="direction-label center ibm-plex-mono-regular">AIR 6kHz · <span id="eqv-air">+2.5</span>dB</span>
+                <span class="direction-label ibm-plex-mono-regular">+6dB</span>
+              </div>
+              <div class="bidirectional-slider-container">
+                <input type="range" min="-6" max="6" step="0.5" value="2.5" class="bidirectional-slider" id="eq-air">
+              </div>
+            </div>
+            <div class="spk-eqrow">
+              <div class="direction-labels">
+                <span class="direction-label ibm-plex-mono-regular">-12dB</span>
+                <span class="direction-label center ibm-plex-mono-regular">TRIM · <span id="eqv-trim">-1.9</span>dB</span>
+                <span class="direction-label ibm-plex-mono-regular">0dB</span>
+              </div>
+              <div class="bidirectional-slider-container">
+                <input type="range" min="-12" max="0" step="0.5" value="-1.9" class="bidirectional-slider" id="eq-trim">
+              </div>
+            </div>
+            <div class="button-row" style="justify-content:flex-start; gap:0.5rem; align-items:center;">
+              <button id="eq-save" class="setting-button">Save</button>
+              <button id="eq-reset" class="setting-button">Reset</button>
+              <div id="eq-status" class="status-indicator-small">eq: saved</div>
+            </div>
+            </div>
+
+            <div class="terminal-line" style="margin-top:1rem;">
+              <span class="terminal-prompt smaller">&gt; </span>
+              <span class="terminal-command ibm-plex-mono-regular smaller">spk.dacp</span>
+            </div>
+            <div class="terminal-output" id="spk-dacp-out">
+              <div class="terminal-line"><span class="terminal-output-text ibm-plex-mono-regular">{ tokens: -, endpoint: -, last_verb: - }</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="submenu-page" id="charger-config-page" style="display:none;">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.charger.config</span>
+            <span class="window-control" data-target="charger-config-content">[_]</span>
+          </div>
+          <div class="window-content" id="charger-config-content">
+            <div class="mqtt-settings">
+              <div class="setting-group">
+                <label class="setting-label">Charge Current (mA)</label>
+                <input type="number" id="charger-charge-current-ma" class="setting-input" min="40" max="2000" step="10" inputmode="numeric" pattern="[0-9]*">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Charge Voltage (mV)</label>
+                <input type="number" id="charger-charge-voltage-mv" class="setting-input" min="3420" max="4800" step="10" inputmode="numeric" pattern="[0-9]*">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Input Current Limit (mA)</label>
+                <input type="number" id="charger-input-current-limit-ma" class="setting-input" min="100" max="3200" step="20" inputmode="numeric" pattern="[0-9]*">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Input Voltage Limit (mV)</label>
+                <input type="number" id="charger-input-voltage-limit-mv" class="setting-input" min="3800" max="16800" step="40" inputmode="numeric" pattern="[0-9]*">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Minimal System Voltage (mV)</label>
+                <input type="number" id="charger-minimal-system-voltage-mv" class="setting-input" min="2560" max="3840" step="80" inputmode="numeric" pattern="[0-9]*">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Termination Current (mA)</label>
+                <input type="number" id="charger-termination-current-ma" class="setting-input" min="5" max="310" step="5" inputmode="numeric" pattern="[0-9]*">
+              </div>
+              <div class="button-row" style="justify-content:flex-start; gap:0.5rem;">
+                <button id="charger-config-save" class="setting-button">Save</button>
+              </div>
+              <div id="charger-config-status" class="status-line">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submenu-page" id="devices-page">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.sync.devices</span>
+            <span class="window-control" data-target="devices-content">[_]</span>
+          </div>
+          <div class="window-content" id="devices-content">
+            <div class="sync-toggle-container">
+              <div class="checkbox-btn">
+                <input type="checkbox" id="devices-sync-toggle">
+                <label for="devices-sync-toggle" class="ibm-plex-mono-regular">Sync Enabled</label>
+                <span class="checkmark"></span>
+              </div>
+            </div>
+
+            <div class="discovery-section">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">sync.pairing</span>
+              </div>
+              <div class="button-row" style="justify-content:flex-start; gap:0.5rem; flex-wrap:wrap;">
+                <button id="start-pairing" class="setting-button">Start Pairing</button>
+                <button id="stop-pairing" class="setting-button">Stop Pairing</button>
+                <div id="pairing-status" class="status-indicator-small">IDLE</div>
+              </div>
+            </div>
+
+            <div class="bound-devices-section">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">sync.bound_devices</span>
+              </div>
+              <div class="devices-container">
+                <div id="bound-devices-list" class="devices-list">
+                  <div class="no-devices-message">No bound devices.</div>
+                </div>
+              </div>
+              <div class="button-row" style="justify-content:flex-start; gap:0.5rem; flex-wrap:wrap; margin-top:0.5rem;">
+                <button id="refresh-bound-devices" class="setting-button">Refresh</button>
+                <button id="clear-bound-devices" class="setting-button">Unbind All</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submenu-page" id="wifi-page">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.wifi.config</span>
+            <span class="window-control" data-target="wifi-content">[_]</span>
+          </div>
+          <div class="window-content" id="wifi-content">
+            <div class="wifi-status-container">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">wifi.status</span>
+              </div>
+              <div class="status-display">
+                <div class="status-item"><span class="status-label">Status:</span><span id="wifi-connection-status" class="status-value">Disconnected</span></div>
+                <div class="status-item"><span class="status-label">SSID:</span><span id="wifi-ssid" class="status-value">-</span></div>
+                <div class="status-item"><span class="status-label">IP:</span><span id="wifi-ip" class="status-value">0.0.0.0</span></div>
+                <div class="status-item"><span class="status-label">Signal:</span><span id="wifi-signal" class="status-value">-</span></div>
+              </div>
+              <div class="button-row" style="justify-content: flex-start; gap: 0.5rem; flex-wrap: wrap;">
+                <button id="disconnect-wifi" class="setting-button">Disconnect</button>
+                <button id="start-ap-mode" class="setting-button">Start AP</button>
+                <button id="stop-ap-mode" class="setting-button">Stop AP</button>
+              </div>
+            </div>
+
+            <div class="wifi-networks-section">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">wifi.networks</span>
+              </div>
+              <div class="button-row" style="justify-content: flex-start; gap: 0.75rem; align-items: center;">
+                <button id="scan-networks" class="setting-button">Scan Networks</button>
+                <div id="scan-wifi-status" class="status-indicator-small">IDLE</div>
+              </div>
+              <div class="networks-container">
+                <div id="wifi-networks-list" class="networks-list">
+                  <div class="no-networks-message">No networks found. Click "Scan Networks" to begin.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="wifi-manual-section">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">wifi.manual_connect</span>
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">SSID:</label>
+                <input type="text" id="manual-ssid" class="setting-input" placeholder="Enter network name">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Password:</label>
+                <input type="password" id="manual-password" class="setting-input" placeholder="Enter password">
+              </div>
+              <div class="button-row" style="justify-content: flex-start; gap:0.5rem; flex-wrap:wrap;">
+                <button id="manual-connect" class="setting-button">Connect</button>
+                <button id="forget-wifi" class="setting-button">Forget Saved</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submenu-page" id="matter-page" style="display:none;">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.matter.commissioning</span>
+            <span class="window-control" data-target="matter-content">[_]</span>
+          </div>
+          <div class="window-content" id="matter-content">
+            <div class="wifi-status-container">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">matter.status</span>
+              </div>
+              <div class="status-display">
+                <div class="status-item"><span class="status-label">Ready:</span><span id="matter-ready-status" class="status-value">-</span></div>
+                <div class="status-item"><span class="status-label">Commissioning:</span><span id="matter-commissioning-status" class="status-value">-</span></div>
+                <div class="status-item"><span class="status-label">Fabrics:</span><span id="matter-fabric-count" class="status-value">0</span></div>
+              </div>
+              <div class="button-row" style="justify-content:flex-start; gap:0.5rem; flex-wrap:wrap;">
+                <button id="matter-refresh" class="setting-button">Refresh</button>
+                <button id="matter-reset" class="setting-button">Reset Fabrics</button>
+                <div id="matter-status-line" class="status-indicator-small">IDLE</div>
+              </div>
+            </div>
+
+            <div class="wifi-manual-section">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">matter.manual_code</span>
+              </div>
+              <div class="terminal-output" style="padding:0.9rem 1rem;">
+                <div id="matter-manual-code" class="terminal-output-text ibm-plex-mono-regular">-</div>
+              </div>
+            </div>
+
+            <div class="wifi-manual-section">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">matter.qr_payload</span>
+              </div>
+              <div class="terminal-output" style="padding:0.9rem 1rem;">
+                <div id="matter-qr-payload" class="terminal-output-text ibm-plex-mono-regular" style="white-space:normal; overflow-wrap:anywhere; word-break:break-all;">-</div>
+              </div>
+              <div class="button-row" style="justify-content:flex-start; gap:0.5rem; flex-wrap:wrap; margin-top:0.75rem;">
+                <a id="matter-qr-link" class="setting-button" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Open QR Helper</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submenu-page" id="mqtt-page">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.mqtt.config</span>
+            <span class="window-control" data-target="mqtt-content">[_]</span>
+          </div>
+          <div class="window-content" id="mqtt-content">
+            <div class="mqtt-settings">
+              <div class="setting-group">
+                <label class="setting-label">
+                  <input type="checkbox" id="mqtt-enabled">
+                  Enable MQTT
+                </label>
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Broker Host</label>
+                <input type="text" id="mqtt-host" class="setting-input" placeholder="192.168.1.10">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Broker Port</label>
+                <input type="number" id="mqtt-port" class="setting-input" min="1" max="65535" value="1883">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Username</label>
+                <input type="text" id="mqtt-username" class="setting-input" placeholder="(optional)" autocomplete="off">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Password</label>
+                <input type="password" id="mqtt-password" class="setting-input" placeholder="(optional)" autocomplete="off">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Base Topic</label>
+                <input type="text" id="mqtt-base-topic" class="setting-input" placeholder="cbl">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Discovery Prefix</label>
+                <input type="text" id="mqtt-discovery-prefix" class="setting-input" placeholder="homeassistant">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">
+                  <input type="checkbox" id="mqtt-discovery-enabled">
+                  Home Assistant Discovery
+                </label>
+              </div>
+              <div class="button-row" style="justify-content:flex-start; gap:0.5rem; flex-wrap:wrap;">
+                <button id="mqtt-save" class="setting-button">Save</button>
+                <button id="mqtt-reconnect" class="setting-button">Reconnect</button>
+              </div>
+              <div id="mqtt-status" class="status-line"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submenu-page" id="ota-page">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.ota.update</span>
+            <span class="window-control" data-target="ota-content">[_]</span>
+          </div>
+          <div class="window-content" id="ota-content">
+            <div class="mqtt-settings ota-settings">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">ota.firmware</span>
+              </div>
+              <div class="status-display compact">
+                <div class="status-item"><span class="status-label">State:</span><span id="ota-state" class="status-value">IDLE</span></div>
+                <div class="status-item"><span class="status-label">File:</span><span id="ota-file-label" class="status-value">-</span></div>
+                <div class="status-item"><span class="status-label">Bytes:</span><span id="ota-bytes-label" class="status-value">0 / 0</span></div>
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Upload Token (optional)</label>
+                <input type="password" id="ota-token" class="setting-input" placeholder="Leave empty if OTA token is disabled">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">Firmware Binary (.bin)</label>
+                <input type="file" id="ota-file" class="setting-input" accept=".bin,application/octet-stream">
+              </div>
+              <div class="setting-group">
+                <label class="setting-label">SPIFFS Image (spiffs.bin)</label>
+                <input type="file" id="ota-spiffs-file" class="setting-input" accept=".bin,application/octet-stream">
+              </div>
+              <div class="ota-progress">
+                <div class="ota-progress-bar" id="ota-progress-bar"></div>
+              </div>
+              <div class="button-row" style="justify-content:flex-start; gap:0.5rem; flex-wrap:wrap;">
+                <button id="ota-upload" class="setting-button">Upload Selected</button>
+                <button id="ota-refresh" class="setting-button">Refresh Status</button>
+              </div>
+              <div id="ota-status" class="status-line"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submenu-page" id="dev-page" style="display:none;">
+          <div class="terminal-header-line">
+            <span class="terminal-prompt">&gt; </span>
+            <span class="terminal-command ibm-plex-mono-medium window-title">system.dev.mode</span>
+            <span class="window-control" data-target="dev-content">[_]</span>
+          </div>
+          <div class="window-content" id="dev-content">
+            <div class="mqtt-settings">
+              <div class="terminal-line">
+                <span class="terminal-prompt smaller">&gt; </span>
+                <span class="terminal-command ibm-plex-mono-regular smaller">dev.runtime.diagnostics</span>
+              </div>
+              <div class="button-row" style="justify-content:flex-start; gap:0.5rem;">
+                <button id="dev-refresh" class="setting-button">Refresh</button>
+                <div id="dev-unlock-status" class="status-indicator-small">UNLOCKED</div>
+              </div>
+              <pre id="dev-status-output" class="dev-status-output">Loading...</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="info-bar">
+        <div class="terminal-line">
+          <span class="terminal-prompt smaller">&gt; </span>
+          <span class="terminal-command ibm-plex-mono-regular smaller">system.info</span>
+        </div>
+        <div class="terminal-output-text ibm-plex-mono-regular smaller">IP: <span id="device-ip">0.0.0.0</span></div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="wifi-password-prompt" class="password-prompt" style="display:none;">
+    <div class="password-prompt-content">
+      <div id="wifi-password-title" class="password-prompt-title">Password</div>
+      <div class="setting-group">
+        <label class="setting-label" for="wifi-password-input">Password</label>
+        <input type="password" id="wifi-password-input" class="setting-input" placeholder="Enter password" autocomplete="current-password">
+      </div>
+      <div class="password-prompt-buttons">
+        <button id="wifi-password-cancel" class="setting-button">Cancel</button>
+        <button id="wifi-password-connect" class="setting-button">Connect</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="app.js"></script>
+</body>
+</html>

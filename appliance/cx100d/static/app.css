@@ -1,0 +1,1458 @@
+/* IBM Plex Mono font classes */
+.ibm-plex-mono-thin {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 100;
+    font-style: normal;
+}
+
+.ibm-plex-mono-extralight {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 200;
+    font-style: normal;
+}
+
+.ibm-plex-mono-light {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 300;
+    font-style: normal;
+}
+
+.ibm-plex-mono-regular {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.ibm-plex-mono-medium {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 500;
+    font-style: normal;
+}
+
+.ibm-plex-mono-semibold {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 600;
+    font-style: normal;
+}
+
+.ibm-plex-mono-bold {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 700;
+    font-style: normal;
+}
+
+.ibm-plex-mono-thin-italic {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 100;
+    font-style: italic;
+}
+
+.ibm-plex-mono-extralight-italic {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 200;
+    font-style: italic;
+}
+
+.ibm-plex-mono-light-italic {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 300;
+    font-style: italic;
+}
+
+.ibm-plex-mono-regular-italic {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 400;
+    font-style: italic;
+}
+
+.ibm-plex-mono-medium-italic {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 500;
+    font-style: italic;
+}
+
+.ibm-plex-mono-semibold-italic {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 600;
+    font-style: italic;
+}
+
+.ibm-plex-mono-bold-italic {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 700;
+    font-style: italic;
+}
+
+/* Terminal theme colors - Black and White only */
+:root {
+    --bg-color: #000000;
+    --surface-color: #000000;
+    --surface-light: #222222;
+    --primary-color: #ffffff;
+    --primary-variant: #cccccc;
+    --secondary-color: #ffffff;
+    --text-primary: #ffffff;
+    --text-secondary: #aaaaaa;
+    --error-color: #ff0000;
+    --success-color: #00ff00;
+    --button-hover: #333333;
+    --terminal-prompt: #ffffff;
+    --terminal-command: #ffffff;
+    --terminal-output: #dddddd;
+    --pixel-border: 2px solid #ffffff;
+    --header-height: 80px;
+    --submenu-top: 96px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "IBM Plex Mono", monospace;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    position: relative;
+}
+
+body.menu-open {
+    overflow: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--header-height);
+    background-color: var(--bg-color);
+    z-index: 1008;
+    pointer-events: none;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 1rem;
+    position: relative;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 1010;
+    position: sticky;
+    top: 0;
+    background-color: var(--bg-color);
+    width: 100%;
+    height: var(--header-height);
+}
+
+.right-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+}
+
+.diyr-logo {
+    height: 60px;
+    margin-right: 1rem;
+    image-rendering: pixelated;
+    display: flex;
+    align-self: center;
+}
+
+.terminal-header {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.editable-title {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    cursor: pointer;
+    position: relative;
+}
+
+.edit-icon {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    margin-left: 0.5rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.editable-title:hover .edit-icon {
+    opacity: 1;
+}
+
+.title-edit-form {
+    display: none;
+    position: relative;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.title-edit-form input {
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    border: var(--pixel-border);
+    padding: 0.3rem 0.5rem;
+    font-size: 1.5rem;
+    font-family: "IBM Plex Mono", monospace;
+    width: 200px;
+}
+
+.title-edit-form input:focus {
+    outline: none;
+}
+
+.title-edit-form button {
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    border: var(--pixel-border);
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: "IBM Plex Mono", monospace;
+}
+
+.title-edit-form button:hover {
+    background-color: var(--button-hover);
+}
+
+h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.terminal-prompt {
+    color: var(--terminal-prompt);
+    margin-right: 0.5rem;
+    font-weight: bold;
+}
+
+.terminal-command {
+    color: var(--terminal-command);
+}
+
+.terminal-output-text {
+    color: var(--terminal-output);
+}
+
+.terminal-line,
+.terminal-header-line {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.terminal-header-line {
+    cursor: pointer;
+    border-bottom: var(--pixel-border);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+    position: relative;
+}
+
+.window-title {
+    flex-grow: 1;
+}
+
+.window-control,
+.back-button {
+    font-family: "IBM Plex Mono", monospace;
+    margin-left: 1rem;
+    color: var(--text-primary);
+    font-weight: bold;
+    user-select: none;
+    cursor: pointer;
+}
+
+.window-control.is-open {
+    color: var(--success-color);
+}
+
+.back-button {
+    cursor: pointer;
+}
+
+.back-button:hover,
+.window-control:hover {
+    color: var(--success-color);
+}
+
+.window-content {
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    max-height: 1000px;
+}
+
+.window-content.collapsed {
+    max-height: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.terminal-section {
+    background-color: var(--surface-color);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border: var(--pixel-border);
+    image-rendering: pixelated;
+}
+
+.terminal-output {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.indent {
+    margin-left: 1.5rem;
+}
+
+.sync-indicator {
+    display: flex;
+    margin: 0.5rem 0;
+    align-items: center;
+}
+
+/* Customize the label (the checkbox-btn) */
+.checkbox-btn {
+    display: block;
+    position: relative;
+    padding-left: 30px;
+    margin-bottom: 0;
+    margin-left: 10px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Hide the browser's default checkbox */
+.checkbox-btn input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    height: 18px;
+    width: 18px;
+    z-index: 2;
+}
+
+.checkbox-btn label {
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Create a custom checkbox */
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 18px;
+    width: 18px;
+    border: 2px solid #ffffff;
+    transition: 0.2s linear;
+    z-index: 1;
+    cursor: pointer;
+    pointer-events: none;
+}
+
+.checkbox-btn input:checked ~ .checkmark {
+    background-color: transparent;
+}
+
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+    content: "";
+    position: absolute;
+    visibility: hidden;
+    opacity: 0;
+    left: 50%;
+    top: 40%;
+    width: 7px;
+    height: 10px;
+    border: 2px solid var(--success-color);
+    filter: drop-shadow(0px 0px 5px var(--success-color));
+    border-width: 0 2px 2px 0;
+    transition: 0.2s linear;
+    transform: translate(-50%, -50%) rotate(-90deg) scale(0.2);
+}
+
+/* Show the checkmark when checked */
+.checkbox-btn input:checked ~ .checkmark:after {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    animation: pulse 1s ease-in;
+}
+
+.checkbox-btn input:checked ~ .checkmark {
+    transform: rotate(45deg);
+    border: none;
+}
+
+.checkbox-btn input:checked ~ label {
+    color: var(--success-color);
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    }
+    50% {
+        transform: translate(-50%, -50%) rotate(0deg) scale(1.6);
+    }
+}
+
+#status-output,
+#speed-output,
+#direction-output {
+    color: var(--secondary-color);
+    font-weight: 500;
+}
+
+.smaller {
+    font-size: 0.8rem;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1.5rem 0;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    height: 100%;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    background-color: var(--success-color);
+    image-rendering: pixelated;
+    box-shadow: 0 0 6px var(--success-color);
+    border-radius: 0;
+    align-self: center;
+}
+
+.status-indicator.disconnected .status-dot {
+    background-color: var(--error-color);
+    box-shadow: 0 0 4px var(--error-color);
+}
+
+.status-indicator.disconnected .status-text {
+    color: var(--error-color);
+}
+
+/* MQTT Settings */
+.mqtt-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.setting-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.setting-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.setting-input {
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    border: var(--pixel-border);
+    padding: 0.5rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.875rem;
+}
+
+.setting-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+details.setting-group {
+    border: var(--pixel-border);
+    padding: 0.75rem;
+    background-color: var(--surface-color);
+}
+
+.advanced-summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-bottom: 1px solid var(--surface-light);
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.6rem;
+    color: var(--text-secondary);
+}
+
+.advanced-summary-title {
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+}
+
+.advanced-summary-arrow {
+    margin-left: auto;
+    font-size: 0.8rem;
+    transition: transform 0.2s ease;
+    opacity: 0.85;
+}
+
+details.setting-group[open] .advanced-summary-arrow {
+    transform: rotate(180deg);
+}
+
+details.setting-group summary::-webkit-details-marker {
+    display: none;
+}
+
+.button-row {
+    margin-top: 0.5rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.setting-button {
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    border: var(--pixel-border);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+    font-family: "IBM Plex Mono", monospace;
+}
+
+.setting-button:hover {
+    background-color: var(--button-hover);
+    border-color: var(--primary-color);
+}
+
+.setting-button:active {
+    transform: scale(0.95);
+}
+
+.status-line {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    font-family: "IBM Plex Mono", monospace;
+    text-align: center;
+    min-height: 1.2rem;
+}
+
+.status-display.compact {
+    padding: 0.65rem;
+    margin: 0.5rem 0 0.75rem 0;
+}
+
+.status-display.compact .status-item {
+    margin-bottom: 0.35rem;
+}
+
+.ota-settings {
+    border-top: 1px solid var(--surface-light);
+    padding-top: 0.5rem;
+}
+
+.ota-progress {
+    width: 100%;
+    height: 14px;
+    border: var(--pixel-border);
+    background-color: var(--surface-light);
+    overflow: hidden;
+    margin-top: 0.25rem;
+}
+
+.ota-progress-bar {
+    width: 0%;
+    height: 100%;
+    background-color: var(--success-color);
+    transition: width 0.2s ease;
+}
+
+/* Device Binding Styles */
+.sync-toggle-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--surface-light);
+}
+
+.sync-toggle-container .checkbox-btn {
+    margin-bottom: 0.5rem;
+}
+
+.auto-bind-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--surface-light);
+}
+
+.auto-bind-container .checkbox-btn {
+    margin-bottom: 0.5rem;
+}
+
+.discovery-section,
+.bound-devices-section,
+.binding-settings {
+    margin: 1rem 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--surface-light);
+}
+
+.devices-container {
+    margin-top: 0.5rem;
+}
+
+.devices-list {
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 0.5rem;
+    border: var(--pixel-border);
+    background-color: var(--surface-light);
+    padding: 0.5rem;
+}
+
+.device-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    background-color: var(--surface-color);
+    border: 1px solid var(--surface-light);
+}
+
+.device-info {
+    flex-grow: 1;
+}
+
+.device-name {
+    font-weight: 500;
+}
+
+.device-mac,
+.device-status {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.device-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.signal-indicator {
+    display: flex;
+    gap: 2px;
+    margin-right: 0.5rem;
+}
+
+.signal-bar {
+    width: 3px;
+    height: 12px;
+    background-color: var(--surface-light);
+}
+
+.signal-bar.active {
+    background-color: var(--success-color);
+}
+
+.no-devices-message {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 1rem 0;
+}
+
+.status-indicator-small {
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+
+.scanning-animation {
+    display: inline-block;
+    animation: scanning 1.5s infinite;
+}
+
+@keyframes scanning {
+    0% {
+        opacity: 0.3;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.3;
+    }
+}
+
+.setting-button.small {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.7rem;
+}
+
+/* Menu icon */
+.menu-icon {
+    position: relative;
+    width: 60px;
+    height: 50px;
+    background: rgb(0, 0, 0);
+    padding: 10px;
+    cursor: pointer;
+    align-self: center;
+    z-index: 1002;
+}
+
+.menu-icon input {
+    display: none;
+}
+
+.menu-icon span {
+    display: block;
+    position: relative;
+    height: 3px;
+    width: 100%;
+    background: rgb(255, 255, 255);
+    border-radius: 10px;
+    opacity: 1;
+    left: 0;
+    margin-bottom: 24%;
+    transition: 0.3s ease-in-out;
+    transform-origin: left center;
+}
+
+.menu-icon input:checked ~ span {
+    background: red;
+    left: 5px;
+    margin-bottom: 28%;
+}
+
+.menu-icon input:checked ~ span:nth-of-type(1) {
+    transform: rotate(45deg);
+}
+
+.menu-icon input:checked ~ span:nth-of-type(2) {
+    opacity: 0;
+}
+
+.menu-icon input:checked ~ span:nth-of-type(3) {
+    transform: rotate(-45deg);
+}
+
+/* Submenu structure */
+.submenu-pages {
+    display: none;
+    position: fixed;
+    top: var(--submenu-top);
+    left: 0;
+    width: 100%;
+    height: calc(100dvh - var(--submenu-top));
+    background-color: var(--bg-color);
+    z-index: 1005;
+    padding-top: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.submenu-pages.active {
+    display: block;
+}
+
+.submenu-content {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 0 1rem 2rem 1rem;
+}
+
+.submenu-page {
+    display: block;
+    margin: 0 0 1rem 0;
+    padding: 1rem;
+    background-color: var(--surface-color);
+    border: var(--pixel-border);
+}
+
+.submenu-page.active {
+    display: block;
+}
+
+/* WiFi Settings Styles */
+.wifi-status-container,
+.wifi-networks-section,
+.wifi-manual-section {
+    margin: 1rem 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--surface-light);
+}
+
+.status-display {
+    background-color: var(--surface-light);
+    border: var(--pixel-border);
+    padding: 0.75rem;
+    margin: 0.75rem 0;
+}
+
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.status-item:last-child {
+    margin-bottom: 0;
+}
+
+.status-label {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.status-value {
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+}
+
+.networks-container {
+    margin-top: 0.75rem;
+}
+
+.networks-list {
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 0.5rem;
+    border: var(--pixel-border);
+    background-color: var(--surface-light);
+    padding: 0.5rem;
+}
+
+.network-entry,
+.network-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    background-color: var(--surface-color);
+    border: 1px solid var(--surface-light);
+    transition: background-color 0.2s;
+}
+
+.network-entry:hover,
+.network-item:hover {
+    background-color: var(--button-hover);
+}
+
+.network-info,
+.network-item-main {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.network-name {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.network-security {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.network-signal {
+    display: flex;
+    gap: 2px;
+    margin-right: 0.5rem;
+}
+
+.connect-network-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.no-networks-message {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 1rem 0;
+}
+
+.connected-indicator {
+    color: var(--success-color);
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+}
+
+.password-prompt {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+}
+
+.password-prompt-content {
+    background-color: var(--surface-color);
+    border: var(--pixel-border);
+    padding: 1.5rem;
+    width: 90%;
+    max-width: 400px;
+}
+
+#wifi-password-input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.password-prompt-title {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.password-prompt-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+/* Footer */
+footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.75rem 0;
+    margin-top: auto;
+}
+
+.info-bar {
+    display: flex;
+    align-items: center;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    padding: 0.25rem 0;
+    line-height: 1.5;
+}
+
+.info-bar .terminal-line {
+    margin-bottom: 0;
+    margin-right: 0.75rem;
+}
+
+.info-bar .terminal-output-text {
+    display: flex;
+    align-items: center;
+}
+
+.info-bar span {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+#device-ip {
+    cursor: pointer;
+    user-select: none;
+}
+
+#device-ip.dev-mode-unlocked {
+    color: var(--success-color);
+}
+
+.dev-status-output {
+    margin-top: 0.5rem;
+    border: var(--pixel-border);
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    padding: 0.75rem;
+    min-height: 220px;
+    max-height: 300px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+/* Version */
+#version {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    color: var(--secondary-color);
+}
+
+/* Responsive adjustments */
+@media (max-width: 400px) {
+    .container {
+        padding: 0.75rem;
+    }
+
+    main {
+        gap: 1rem;
+        padding: 1rem 0;
+    }
+}
+
+/* Fan and light status animations */
+.fan-animation-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.fan-animation {
+    width: 120px;
+    height: 120px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
+    transform-origin: center center;
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.3s ease;
+    border-radius: 50%;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.fan-animation:hover {
+    transform: scale(1.05);
+    filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+}
+
+.fan-animation:active {
+    transform: scale(0.95);
+}
+
+/* Control section */
+.control-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.control-group.bidirectional {
+    padding: 1rem 0;
+}
+
+.control-group label {
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+/* Bidirectional slider */
+.direction-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.direction-label {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.direction-label.center {
+    color: var(--text-primary);
+}
+
+.bidirectional-slider-container {
+    position: relative;
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+}
+
+.center-mark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2px;
+    height: 24px;
+    background-color: var(--terminal-prompt);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bidirectional-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    outline: none;
+    background: var(--surface-light);
+    border: var(--pixel-border);
+}
+
+.bidirectional-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    background: var(--text-primary);
+    cursor: pointer;
+    border: var(--pixel-border);
+    transition: all 0.3s ease;
+}
+
+.bidirectional-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    background: var(--text-primary);
+    cursor: pointer;
+    border: var(--pixel-border);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.bidirectional-slider::-webkit-slider-thumb:active {
+    width: 28px;
+    height: 28px;
+    background: var(--primary-color);
+}
+
+.bidirectional-slider::-moz-range-thumb:active {
+    width: 28px;
+    height: 28px;
+    background: var(--primary-color);
+}
+
+.speed-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--primary-color);
+    margin-top: 1rem;
+    transition: color 0.3s ease;
+    min-height: 2rem;
+    letter-spacing: 0.05em;
+}
+
+/* Timer */
+.timer-container {
+    background-color: var(--surface-color);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 0.5rem;
+    border: 1px solid var(--surface-light);
+}
+
+.timer-container h3 {
+    color: var(--text-primary);
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+}
+
+.timer-controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.timer-btn {
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    border: var(--pixel-border);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+    flex: 1;
+    min-width: 60px;
+    text-align: center;
+    font-family: "IBM Plex Mono", monospace;
+}
+
+.timer-btn:hover {
+    background-color: var(--button-hover);
+    border-color: var(--primary-color);
+}
+
+.timer-btn:active {
+    transform: scale(0.95);
+}
+
+.timer-btn.active {
+    background-color: var(--primary-color);
+    color: var(--bg-color);
+}
+
+.custom-timer {
+    margin: 1rem 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--surface-light);
+}
+
+.custom-timer-input {
+    display: flex;
+    margin-top: 0.5rem;
+    gap: 0.5rem;
+}
+
+.custom-timer-input input {
+    flex: 1;
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    border: var(--pixel-border);
+    padding: 0.5rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.875rem;
+}
+
+.custom-timer-input input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.custom-timer-input button {
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    border: var(--pixel-border);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+    font-family: "IBM Plex Mono", monospace;
+}
+
+.custom-timer-input button:hover {
+    background-color: var(--button-hover);
+    border-color: var(--primary-color);
+}
+
+.custom-timer-input button:active {
+    transform: scale(0.95);
+}
+
+.timer-display {
+    margin-top: 0.75rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-family: "IBM Plex Mono", monospace;
+    background-color: var(--surface-light);
+    padding: 0.5rem;
+    border: var(--pixel-border);
+}
+
+@media (max-width: 400px) {
+    .fan-animation {
+        width: 100px;
+        height: 100px;
+    }
+
+    .control-section {
+        gap: 1rem;
+    }
+
+    .timer-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    h3 {
+        font-size: 0.9rem;
+    }
+}
+
+.spk-stage {
+    position: relative;
+    width: 352px;
+    max-width: 100%;
+    height: 352px;
+    margin: 0.5rem auto;
+    touch-action: none;
+}
+
+.spk-ring,
+.spk-overlay {
+    position: absolute;
+    inset: 0;
+}
+
+.spk-overlay {
+    pointer-events: none;
+    z-index: 4;
+}
+
+.spk-cover {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 152px;
+    height: 152px;
+    margin-left: -76px;
+    margin-top: -76px;
+    object-fit: cover;
+    cursor: pointer;
+    z-index: 2;
+    image-rendering: auto;
+    transition: filter 0.25s, opacity 0.18s;
+    touch-action: none;
+    display: none;
+}
+
+.spk-paused .spk-cover {
+    filter: grayscale(1) brightness(0.55);
+}
+
+.spk-flash {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-shadow: 0 0 14px var(--text-primary);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 5;
+}
+
+.spk-flash.show {
+    animation: spkflash 0.45s ease-out;
+}
+
+@keyframes spkflash {
+    0% { opacity: 0; }
+    25% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.spk-eqrow {
+    margin-bottom: 1.1rem;
+}
+
+.spk-source-row {
+    justify-content: flex-start;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0.65rem 0;
+}
+
+.spk-input-button.active {
+    color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.spk-input-button:disabled,
+#spk-bt-pair:disabled,
+#spk-bt-disconnect:disabled {
+    opacity: 0.4;
+}
+
+.spk-source-caption {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.45rem 0;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+/* shelllessStatusPanel: the runtime toggles controller-home-shellless on the
+   status window, but the rules for it live in 20-motion-home.css which this
+   bundle does not ship. Speaker variant: kill the box only — the
+   `> system.spk.core` header line STAYS (locked design), unlike the
+   controller's fully shell-less home. */
+.terminal-section.controller-home-shellless {
+    background-color: transparent;
+    padding: 0;
+    border: none;
+}
+
+/* Owner call 2026-07-18: no `> system.spk.core` header on the homepage at
+   all — the page opens straight into the stage + playing section. */
+.terminal-section.controller-home-shellless > .terminal-header-line {
+    display: none;
+}
+
+.terminal-section.controller-home-shellless > .window-content {
+    overflow: visible;
+    max-height: none;
+}

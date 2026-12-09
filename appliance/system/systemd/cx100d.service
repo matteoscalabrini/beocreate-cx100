@@ -1,0 +1,22 @@
+[Unit]
+Description=CX100 Hardened DSP, Volume & Web UI Daemon
+After=local-fs.target systemd-udev-settle.service bluetooth.service
+Before=sound.target multi-user.target
+Wants=bluetooth.service
+
+[Service]
+Type=simple
+User=@CX100_USER@
+Group=@CX100_USER@
+SupplementaryGroups=spi audio bluetooth
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+WorkingDirectory=/opt/cx100
+Environment=PYTHONPATH=/opt/cx100
+ExecStart=/usr/bin/python3 -m cx100d --config /etc/cx100/config.json
+Restart=always
+RestartSec=2
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

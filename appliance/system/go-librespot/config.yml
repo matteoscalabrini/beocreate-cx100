@@ -1,0 +1,26 @@
+log_level: info
+device_name: "Beovox CX100"
+device_type: speaker
+
+# Route audio into PipeWire (via pipewire-alsa default) and sync volume
+# bidirectionally with our honest -60..0 dB ALSA DSPVolume control.
+audio_backend: alsa
+audio_device: default
+mixer_device: "hw:CARD=sndrpihifiberry"
+mixer_control_name: DSPVolume
+external_volume: false
+volume_steps: 100
+bitrate: 320
+normalisation_disabled: true
+
+zeroconf_enabled: true
+zeroconf_backend: avahi
+
+server:
+  enabled: true
+  address: 127.0.0.1
+  port: 3678
+
+cache:
+  enabled: true
+  limit: 104857600

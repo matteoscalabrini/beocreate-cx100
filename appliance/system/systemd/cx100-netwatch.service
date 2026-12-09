@@ -1,0 +1,7 @@
+[Unit]
+Description=CX100 Network Connectivity Watchdog
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/cx100/scripts/netwatch.sh
